@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AminouExpress - Boutique en ligne</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#fff8f0;color:#222}
+header{background:#111;color:#fff;padding:14px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px;color:#ffb400} header b span{color:#fff}
+.btn{background:#ffb400;border:0;padding:9px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.btn2{background:#25D366;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:700;cursor:pointer;width:100%}
+.hero{background:linear-gradient(135deg,#111,#3a2a00);color:#fff;padding:26px 16px;text-align:center}
+.hero h1{font-size:28px} .hero p{opacity:.9;margin:8px 0 14px}
+.search{padding:12px} .search input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd}
+.cats{display:flex;gap:8px;overflow:auto;padding:0 12px 12px} .cats button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer} .cats button.active{background:#111;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 20px}
+.card{background:#fff;border:1px solid #eee;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card img{width:100%;height:150px;object-fit:cover;background:#f3f3f3}
+.card div{padding:10px} .price{color:#d97700;font-weight:800;font-size:17px} .stock{font-size:12px;color:#666} .add{width:100%;margin-top:8px;background:#111;color:#fff;border:0;padding:9px;border-radius:10px;cursor:pointer}
+.section{padding:14px} .box{background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;margin-bottom:12px}
+.delivery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center} .delivery div{background:#fff8e6;border-radius:10px;padding:10px;font-size:13px}
+.stockBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px} .stockBtns button{padding:12px;border-radius:12px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px} td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+#cartDrawer{position:fixed;right:0;top:0;width:92%;max-width:360px;height:100%;background:#fff;z-index:50;box-shadow:-5px 0 20px rgba(0,0,0,.2);padding:16px;overflow:auto;display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal>div{background:#fff;width:100%;max-width:420px;border-radius:16px;padding:16px;max-height:92vh;overflow:auto}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+footer{background:#111;color:#fff;text-align:center;padding:18px;font-size:13px}
+.badge{background:#ff3b30;color:#fff;border-radius:50%;padding:2px 7px;font-size:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><div><b>Aminou<span>Express</span></b><div style="font-size:11px;opacity:.8">Cotonou • Calavi • Porto-Novo</div></div><div><button class="btn" onclick="openStock()">📦 Stock</button> <button class="btn" onclick="openCart()">🛒 Panier <span id="cartCount" class="badge">0</span></button> <button class="btn" onclick="openAdminLogin()">⚙️ Admin</button></div></header>
+
+<div class="hero"><h1>Tissus • Chaussures • Montres • Parfums • Chapeaux</h1><p>Qualité premium, livraison rapide partout au Bénin. Produits de traitement islamique NAJA disponibles.</p><a href="#catalogue"><button class="btn">Voir la boutique ↓</button></a></div>
+
+<div class="search"><input id="searchInput" placeholder="🔍 Rechercher un produit... ex: tissu, montre, NAJA" oninput="render()"></div>
+<div class="cats" id="cats"></div>
+
+<div class="section" id="catalogue"><h2>🛍️ Catalogue</h2><p style="font-size:13px;color:#666;margin:6px 0">Clique sur une catégorie pour filtrer.</p><div class="grid" id="grid"></div></div>
+
+<div class="section"><h2>🕌 Produits Islamiques & Traitement NAJA</h2><div class="box"><b>Produits NAJA - Traitement Islamique</b><p style="font-size:13px;margin:8px 0">Huiles, miels, herbes et produits de traitement traditionnel islamique. 100% authentiques. Conseils offerts sur WhatsApp.</p><button class="btn" onclick="filterCat('Islamique')">Voir les produits NAJA →</button><br><br><a href="https://wa.me/2290151483035?text=Bonjour%20AminouExpress%2C%20je%20veux%20des%20infos%20sur%20les%20produits%20NAJA" target="_blank"><button class="btn2">💬 Demander conseil NAJA sur WhatsApp</button></a></div></div>
+
+<div class="section"><h2>🚚 Livraison</h2><div class="delivery"><div><b>Cotonou</b><br>1.000 FCFA<br>Le jour même</div><div><b>Calavi</b><br>1.000 FCFA<br>Le jour même</div><div><b>Porto-Novo</b><br>1.500 FCFA<br>24h</div></div><p style="font-size:12px;color:#666;margin-top:8px">Paiement à la livraison - Espèces / MTN MoMo / Moov Money</p></div>
+
+<div class="section"><h2>📦 Gestion du Stock</h2><div class="box"><p style="font-size:13px">Appuie sur un type pour voir tout son stock :</p><div class="stockBtns" id="stockBtns"></div><div id="stockResult" style="margin-top:12px"></div></div></div>
+
+<footer><b>AminouExpress</b><br>WhatsApp : +229 0151483035<br>Livraison Cotonou - Calavi - Porto-Novo<br>© 2026 AminouExpress</footer>
+
+<div id="cartDrawer"><h2>🛒 Mon Panier <button style="float:right" onclick="closeCart()">X</button></h2><div id="cartItems" style="margin:12px 0"></div><label>Zone de livraison</label><select id="zone"><option value="Cotonou - 1000">Cotonou - 1000 FCFA</option><option value="Calavi - 1000">Calavi - 1000 FCFA</option><option value="Porto-Novo - 1500">Porto-Novo - 1500 FCFA</option></select><label>Ton nom</label><input id="custName" placeholder="Ex: Jean"><label>Ton quartier</label><input id="custAddr" placeholder="Ex: Godomey, Cotonou"><h3 id="total" style="margin:10px 0">Total : 0 FCFA</h3><button class="btn2" onclick="orderWhatsApp()">✅ Commander sur WhatsApp</button><button class="btn" style="width:100%;margin-top:8px" onclick="clearCart()">Vider le panier</button></div>
+
+<div class="modal" id="adminLogin"><div><h2>🔐 Admin</h2><p style="font-size:13px">Entre le code admin</p><input type="password" id="adminCode" placeholder="Code admin"><button class="btn2" onclick="checkAdmin()">Entrer</button><button class="btn" style="width:100%;margin-top:8px" onclick="closeModal('adminLogin')">Fermer</button></div></div>
+
+<div class="modal" id="adminPanel"><div><h2>➕ Ajouter un produit</h2><label>Nom</label><input id="pName" placeholder="Ex: Tissu Ankara"><label>Prix (FCFA)</label><input id="pPrice" type="number" placeholder="8000"><label>Catégorie</label><select id="pCat"><option>Tissus</option><option>Chaussures</option><option>Montres</option><option>Parfums</option><option>Chapeaux</option><option>Islamique</option></select><label>Stock (quantité)</label><input id="pStock" type="number" value="10"><label>Description</label><textarea id="pDesc" placeholder="Couleur, taille, qualité..."></textarea><label>Photo</label><input type="file" id="pPhoto" accept="image/*"><img id="preview" style="width:100%;border-radius:10px;display:none"><button class="btn2" onclick="addProduct()">Ajouter le produit</button><hr style="margin:14px 0"><h3>Produits existants</h3><div id="adminList"></div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal('adminPanel')">Fermer</button></div></div>
+
+<div class="modal" id="stockModal"><div><h2>📦 Stock par type</h2><div class="stockBtns" id="stockBtns2"></div><div id="stockResult2" style="margin-top:12px"></div><button class="btn" style="width:100%;margin-top:10px" onclick="closeModal('stockModal')">Fermer</button></div></div>
+
+<script>
+let CATS=['Tous','Tissus','Chaussures','Montres','Parfums','Chapeaux','Islamique'];
+let currentCat='Tous';
+let products=JSON.parse(localStorage.getItem('aminou_products')||'null')||[
+{id:1,name:'Tissu Ankara Premium',price:8000,cat:'Tissus',stock:25,desc:'Tissu Ankara 6 yards, couleurs vives, qualité premium.',img:'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?w=500'},
+{id:2,name:'Chaussures Homme Cuir',price:15000,cat:'Chaussures',stock:12,desc:'Chaussures en cuir, pointure 40-45, très confortable.',img:'https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=500'},
+{id:3,name:'Montre Homme Luxe',price:12000,cat:'Montres',stock:18,desc:'Montre élégante, étanche, bracelet acier.',img:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500'},
+{id:4,name:'Parfum Oud Royal',price:10000,cat:'Parfums',stock:20,desc:'Parfum Oud longue tenue, 100ml.',img:'https://images.unsplash.com/photo-1541643600914-78b084683601?w=500'},
+{id:5,name:'Chapeau Homme Classe',price:6000,cat:'Chapeaux',stock:15,desc:'Chapeau homme, style chic, plusieurs couleurs.',img:'https://images.unsplash.com/photo-1514327605112-b887c0e61c0a?w=500'},
+{id:6,name:'Produit NAJA - Huile de Traitement',price:7000,cat:'Islamique',stock:30,desc:'Produit NAJA authentique pour traitement islamique. Conseils sur WhatsApp.',img:'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=500'}
+];
+let cart=JSON.parse(localStorage.getItem('aminou_cart')||'[]');
+function save(){localStorage.setItem('aminou_products',JSON.stringify(products));localStorage.setItem('aminou_cart',JSON.stringify(cart));}
+function fmt(n){return n.toLocaleString('fr-FR')+' FCFA'}
+function renderCats(){document.getElementById('cats').innerHTML=CATS.map(c=>`<button class="${c==currentCat?'active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');let s=CATS.filter(c=>c!='Tous');document.getElementById('stockBtns').innerHTML=s.map(c=>`<button onclick="showStock('${c}','stockResult')">📦 ${c}</button>`).join('');document.getElementById('stockBtns2').innerHTML=s.map(c=>`<button onclick="showStock('${c}','stockResult2')">📦 ${c}</button>`).join('');}
+function filterCat(c){currentCat=c;renderCats();render();document.getElementById('catalogue').scrollIntoView({behavior:'smooth'});}
+function render(){let q=(document.getElementById('searchInput').value||'').toLowerCase();let list=products.filter(p=>(currentCat=='Tous'||p.cat==currentCat)&&(p.name+' '+p.desc).toLowerCase().includes(q));document.getElementById('grid').innerHTML=list.length?list.map(p=>`<div class="card"><img src="${p.img}"><div><b>${p.name}</b><div style="font-size:12px;color:#888">${p.cat} • ${p.desc}</div><div class="price">${fmt(p.price)}</div><div class="stock">${p.stock>0?'✅ En stock : '+p.stock+' dispo':'❌ Rupture'}</div><button class="add" onclick="addToCart(${p.id})">+ Ajouter au panier</button></div></div>`).join(''):'<p>Aucun produit. Ajoute-en depuis Admin.</p>';document.getElementById('cartCount').innerText=cart.reduce((a,c)=>a+c.qty,0);}
+function showStock(cat,el){let list=products.filter(p=>p.cat==cat);let total=list.reduce((a,p)=>a+p.stock,0);document.getElementById(el).innerHTML=`<b>${cat} - Total stock : ${total} pièces</b><table><tr><th>Produit</th><th>Prix</th><th>Stock</th></tr>${list.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.price)}</td><td>${p.stock}</td></tr>`).join('')||'<tr><td colspan=3>Aucun produit</td></tr>'}</table>`;}
+function addToCart(id){let f=cart.find(c=>c.id==id);if(f)f.qty++;else cart.push({id,qty:1});save();render();openCart();}
+function openCart(){renderCart();document.getElementById('cartDrawer').style.display='block';} function closeCart(){document.getElementById('cartDrawer').style.display='none';}
+function renderCart(){let html=cart.map(c=>{let p=products.find(x=>x.id==c.id);if(!p)return'';return `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0"><div><b>${p.name}</b><br>${fmt(p.price)} x ${c.qty}</div><div><button onclick="changeQty(${c.id},-1)">-</button> <button onclick="changeQty(${c.id},1)">+</button> <button onclick="removeItem(${c.id})">🗑️</button></div></div>`}).join('')||'<p>Panier vide</p>';document.getElementById('cartItems').innerHTML=html;let sub=cart.reduce((a,c)=>{let p=products.find(x=>x.id==c.id);return a+(p?p.price*c.qty:0)},0);let liv=document.getElementById('zone').value.includes('1500')?1500:1000;document.getElementById('total').innerText=`Sous-total: ${fmt(sub)} | Livraison: ${fmt(liv)} | Total: ${fmt(sub+liv)}`;document.getElementById('zone').onchange=renderCart;}
+function changeQty(id,d){let f=cart.find(c=>c.id==id);f.qty+=d;if(f.qty<=0)cart=cart.filter(c=>c.id!=id);save();render();renderCart();}
+function removeItem(id){cart=cart.filter(c=>c.id!=id);save();render();renderCart();}
+function clearCart(){cart=[];save();render();renderCart();}
+function orderWhatsApp(){if(!cart.length){alert('Panier vide');return}let name=document.getElementById('custName').value||'Client';let addr=document.getElementById('custAddr').value||'-';let zone=document.getElementById('zone').value;let msg=`Bonjour AminouExpress, je veux commander:%0A%0A`+cart.map(c=>{let p=products.find(x=>x.id==c.id);return `- ${p.name} x${c.qty} = ${p.price*c.qty} FCFA`}).join('%0A')+`%0A%0ALivraison: ${zone}%0ANom: ${name}%0AQuartier: ${addr}`;window.open(`https://wa.me/2290151483035?text=${msg}`,'_blank');}
+function openStock(){document.getElementById('stockModal').style.display='flex';renderCats();}
+function openAdminLogin(){document.getElementById('adminLogin').style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function checkAdmin(){if(document.getElementById('adminCode').value=='Aminou123'){closeModal('adminLogin');document.getElementById('adminPanel').style.display='flex';renderAdmin();}else alert('Code incorrect');}
+function renderAdmin(){document.getElementById('adminList').innerHTML=products.map(p=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:13px"><span>${p.name} - ${fmt(p.price)} - Stock:${p.stock}</span><button onclick="deleteProduct(${p.id})">🗑️</button></div>`).join('');}
+function deleteProduct(id){if(confirm('Supprimer ce produit ?')){products=products.filter(p=>p.id!=id);save();render();renderAdmin();}}
+let tempImg='';
+document.getElementById('pPhoto').addEventListener('change',e=>{let r=new FileReader();r.onload=()=>{tempImg=r.result;document.getElementById('preview').src=tempImg;document.getElementById('preview').style.display='block'};r.readAsDataURL(e.target.files[0]);});
+function addProduct(){let name=document.getElementById('pName').value;let price=parseInt(document.getElementById('pPrice').value);if(!name||!price){alert('Nom et prix obligatoires');return}products.push({id:Date.now(),name,price,cat:document.getElementById('pCat').value,stock:parseInt(document.getElementById('pStock').value)||0,desc:document.getElementById('pDesc').value,img:tempImg||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500'});save();render();renderAdmin();alert('Produit ajouté !');document.getElementById('pName').value='';document.getElementById('pPrice').value='';document.getElementById('pDesc').value='';tempImg='';}
+renderCats();render();
+</script></body></html>
